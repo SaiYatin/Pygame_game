@@ -13,6 +13,9 @@ class Ball:
         self.screen_height = screen_height
         self.velocity_x = random.choice([-5, 5])
         self.velocity_y = random.choice([-3, 3])
+        self.paddle_sound = pygame.mixer.Sound("sounds/paddle.wav")
+        self.wall_sound = pygame.mixer.Sound("sounds/wall.wav")
+        self.score_sound = pygame.mixer.Sound("sounds/score.wav")
 
     def move(self):
         self.x += self.velocity_x
@@ -20,10 +23,24 @@ class Ball:
 
         if self.y <= 0 or self.y + self.height >= self.screen_height:
             self.velocity_y *= -1
+            self.wall_sound.play()
+
 
     def check_collision(self, player, ai):
-        if self.rect().colliderect(player.rect()) or self.rect().colliderect(ai.rect()):
-            self.velocity_x *= -1
+        ball_rect = self.rect()
+
+        # Collision with player paddle (left)
+        if ball_rect.colliderect(player.rect()):
+            self.velocity_x = abs(self.velocity_x)
+            self.x = player.x + player.width
+            self.paddle_sound.play()
+
+        elif ball_rect.colliderect(ai.rect()):
+            self.velocity_x = -abs(self.velocity_x)
+            self.x = ai.x - self.width
+            self.paddle_sound.play()
+
+
 
     def reset(self):
         self.x = self.original_x
